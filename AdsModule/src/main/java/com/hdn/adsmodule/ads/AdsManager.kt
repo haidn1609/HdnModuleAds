@@ -55,6 +55,12 @@ object AdsManager {
         InterAds.setInterAdsTime(timeMillis)
     }
 
+    // Thời gian cooldown giữa 2 lần show open (ms)
+    @JvmStatic
+    fun setOpenAdsTime(timeMillis: Long) {
+        OpenAds.setOpenAdsTime(timeMillis)
+    }
+
     //init
     @JvmStatic
     fun setOpaIdRl(id: String) {
