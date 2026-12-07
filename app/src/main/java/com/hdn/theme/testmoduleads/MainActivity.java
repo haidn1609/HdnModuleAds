@@ -7,6 +7,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.databinding.DataBindingUtil;
 
+import com.google.android.gms.ads.AdSize;
 import com.google.gson.Gson;
 import com.hdn.adsmodule.ads.AdsManager;
 import com.hdn.adsmodule.ads.inter.InterAds;
@@ -52,6 +53,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void initEvent() {
         binding.showBna.setOnClickListener(v -> AdsManager.showBannerAds(this, BannerType.NORMAL, binding.adFrame,new BannerMargin(16,0,16,0)));
+        // banner to 300x250 có margin, giống banner trong dialog ở ảnh mẫu
+        binding.showBnaBig.setOnClickListener(v -> AdsManager.showBannerAds(this, BannerType.NORMAL, binding.adFrame, new BannerMargin(16, 8, 16, 8), AdSize.MEDIUM_RECTANGLE));
         binding.showBnca.setOnClickListener(v -> AdsManager.showBannerAds(this, BannerType.COLLAPSIBLE, binding.adFrame));
 
         binding.showOpa.setOnClickListener(view -> AdsManager.showOpenAds(this, null));

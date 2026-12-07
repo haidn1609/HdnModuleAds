@@ -4,6 +4,7 @@ import android.app.Activity
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.gms.ads.AdSize
 import com.hdn.adsmodule.ads.banner.BannerAds
 import com.hdn.adsmodule.ads.inter.Callback
 import com.hdn.adsmodule.ads.inter.InterAds
@@ -135,15 +136,17 @@ object AdsManager {
 
     //    banner
     // margin: khoảng cách 4 hướng quanh banner (dp, adaptive size co theo start + end), mặc định full width.
+    // adSize: null = adaptive; size cố định thì truyền AdSize.BANNER / LARGE_BANNER / MEDIUM_RECTANGLE / AdSize(w, h)...
     @JvmStatic
     @JvmOverloads
     fun showBannerAds(
         activity: Activity,
         type: BannerType,
         container: ViewGroup,
-        margin: BannerMargin = BannerMargin.NONE
+        margin: BannerMargin = BannerMargin.NONE,
+        adSize: AdSize? = null
     ) {
-        BannerAds.createBannerView(activity, type, margin = margin) {
+        BannerAds.createBannerView(activity, type, margin = margin, adSize = adSize) {
             container.removeAllViews()
             container.addView(it)
         }

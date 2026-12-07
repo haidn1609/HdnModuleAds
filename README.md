@@ -131,6 +131,8 @@ show ads
 AdsManager.showBannerAds(activity, BannerType.NORMAL, viewContainer)
 // collapse banner
 AdsManager.showBannerAds(activity, BannerType.COLLAPSIBLE, viewContainer)
+// banner size cố định (mặc định adaptive): AdSize.BANNER, LARGE_BANNER, MEDIUM_RECTANGLE, AdSize(w, h)...
+AdsManager.showBannerAds(activity, BannerType.NORMAL, viewContainer, BannerMargin.NONE, AdSize.MEDIUM_RECTANGLE)
 ```
 ### Reward Ads
 Set id

@@ -62,9 +62,11 @@ object BannerAds {
     /** Banner NORMAL đã load, dùng lại giữa các màn. */
     private class CachedBanner(val view: AdView, var loaded: Boolean)
 
-    // Cache theo bề rộng AdSize (dp): màn full width và màn có margin mỗi bên giữ AdView riêng,
-    // tránh dùng lại AdView rộng hơn container (bị cắt 2 bên). Cùng bề rộng thì vẫn dùng chung.
-    private val normalBanners = mutableMapOf<Int, CachedBanner>()
+    // Cache theo kích thước AdSize (dp, rộng x cao): mỗi size giữ AdView riêng, tránh dùng lại AdView
+    // to hơn container (bị cắt) hay sai size (50 vs 250). Cùng size thì vẫn dùng chung giữa các màn.
+    private val normalBanners = mutableMapOf<Pair<Int, Int>, CachedBanner>()
+
+    private val AdSize.key get() = width to height
 
     private fun getAdRequest(type: BannerType): AdRequest = when (type) {
         BannerType.NORMAL -> AdRequest.Builder().build()
@@ -92,6 +94,8 @@ object BannerAds {
         type: BannerType,
         adUnitIds: List<String> = getBannerIdDefault(type),
         margin: BannerMargin = BannerMargin.NONE,
+        // null = adaptive theo bề rộng màn hình; truyền vào để dùng size cố định, vd AdSize.MEDIUM_RECTANGLE (300x250)
+        adSize: AdSize? = null,
         onFinished: ((View) -> Unit)? = null,
     ): View {
         if (!AdsController.canShowAds()) {
@@ -135,12 +139,12 @@ object BannerAds {
 
         val bannerType = type
 
-        val adSize = getAdSize(activity, margin)
+        val adSize = adSize ?: getAdSize(activity, margin)
         val idsToUse = adUnitIds.ifEmpty { getBannerIdDefault(bannerType) }
         loadingText.minimumHeight = adSize.getHeightInPixels(activity)
 
         if (bannerType == BannerType.NORMAL) {
-            val cachedBanner = normalBanners[adSize.width]
+            val cachedBanner = normalBanners[adSize.key]
             if (cachedBanner != null) {
                 val cachedView = cachedBanner.view
                 (cachedView.parent as? LinearLayout)?.removeView(cachedView)
@@ -202,7 +206,7 @@ object BannerAds {
     ) {
         if (index >= ids.size) {
             if (bannerType == BannerType.NORMAL) {
-                normalBanners.remove(adSize.width)
+                normalBanners.remove(adSize.key)
             }
             hideLoading(loadingText, loadingOverlay)
             return
@@ -236,7 +240,7 @@ object BannerAds {
                 override fun onAdLoaded() {
                     hasLoaded = true
                     if (bannerType == BannerType.NORMAL) {
-                        normalBanners[adSize.width] = CachedBanner(this@apply, loaded = true)
+                        normalBanners[adSize.key] = CachedBanner(this@apply, loaded = true)
                     }
                     AdsManager.onAdsLog(
                         AdsLog(
@@ -287,7 +291,7 @@ object BannerAds {
                         return
                     }
                     if (bannerType == BannerType.NORMAL) {
-                        normalBanners.remove(adSize.width)
+                        normalBanners.remove(adSize.key)
                     }
                     AdsManager.onAdsLog(
                         AdsLog(
@@ -314,7 +318,7 @@ object BannerAds {
         }
 
         if (bannerType == BannerType.NORMAL && index == 0) {
-            normalBanners[adSize.width] = CachedBanner(bannerView, loaded = false)
+            normalBanners[adSize.key] = CachedBanner(bannerView, loaded = false)
         }
         adViewContainer.addView(bannerView)
 
