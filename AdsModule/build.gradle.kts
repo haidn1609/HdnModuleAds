@@ -37,6 +37,12 @@ android {
         jvmTarget = "11"
     }
 
+    // Publish kèm sources jar để Android Studio ở app dùng thư viện xem được full source Kotlin
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
 }
 
 dependencies {
